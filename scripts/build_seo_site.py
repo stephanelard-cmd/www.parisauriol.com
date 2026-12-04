@@ -28,6 +28,12 @@ LANGUAGES: dict[str, dict[str, str]] = {
     "es": {"locale": "es_ES", "ietf": "es-ES", "name": "Español", "prefix": "es"},
 }
 
+GUIDE_STAY = {
+    "fr": ("Séjournez à Paris Auriol, entre la gare d’Austerlitz et Bercy, près du métro Quai de la Gare.", "Voir les disponibilités"),
+    "en": ("Stay at Paris Auriol between Austerlitz station and Bercy, near Quai de la Gare metro.", "Check availability"),
+    "de": ("Paris Auriol liegt zwischen dem Bahnhof Austerlitz und Bercy, nahe der Metrostation Quai de la Gare.", "Verfügbarkeit prüfen"),
+    "es": ("Alójate en Paris Auriol, entre la estación de Austerlitz y Bercy, cerca del metro Quai de la Gare.", "Consultar disponibilidad"),
+}
 PAGES: dict[str, dict[str, Any]] = {
     "index.html": {
         "index": True,
@@ -596,6 +602,24 @@ def add_home_seo_section(soup: BeautifulSoup, language: str) -> None:
         soup.main.append(section)
 
 
+def add_guide_stay(soup: BeautifulSoup, language: str) -> None:
+    hero = soup.select_one("main .page-hero .container")
+    if hero is None:
+        raise RuntimeError("Introduction du guide local introuvable")
+    if old_stay := hero.select_one(".guide-stay"):
+        old_stay.decompose()
+    intro, label = GUIDE_STAY[language]
+    stay = soup.new_tag("div", attrs={"class": "guide-stay"})
+    context = soup.new_tag("p")
+    context.string = intro
+    actions = soup.new_tag("div", attrs={"class": "actions"})
+    link = soup.new_tag("a", href=localized_path("disponibilites.html", language), attrs={"class": "btn accent"})
+    link.string = label
+    actions.append(link)
+    stay.extend([context, actions])
+    hero.append(stay)
+
+
 def add_related_links(soup: BeautifulSoup, page: str, language: str) -> None:
     related = PAGES[page].get("related", [])
     if not related or not soup.main:
@@ -690,6 +714,7 @@ def vacation_rental_node(language: str, photos: list[dict[str, Any]]) -> dict[st
             "@type": "Accommodation",
             "additionalType": "EntirePlace",
             "occupancy": {"@type": "QuantitativeValue", "value": 3},
+            "bed": [{"@type": "BedDetails", "numberOfBeds": 2}],
             "numberOfBedrooms": 1,
             "numberOfBathroomsTotal": 1,
             "numberOfRooms": 2,
@@ -839,6 +864,8 @@ def process_page(
         if soup.h1:
             soup.h1.string = home_headings[language]
         add_home_seo_section(soup, language)
+    if page == "decouvrir.html":
+        add_guide_stay(soup, language)
     add_breadcrumbs(soup, page, language)
     add_related_links(soup, page, language)
     update_head(soup, page, language, photos)
