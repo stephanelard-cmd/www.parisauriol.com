@@ -16,6 +16,7 @@ let catalogue = {
   },
   messages: {
     'Langue': {en: 'Language', de: 'Sprache', es: 'Idioma'},
+    'À confirmer': {en: 'To confirm', de: 'Zu bestätigen', es: 'Por confirmar'},
     'Ouvrir le menu': {en: 'Open menu', de: 'Menü öffnen', es: 'Abrir el menú'},
     'Fermer le menu': {en: 'Close menu', de: 'Menü schließen', es: 'Cerrar el menú'},
   },
@@ -148,7 +149,9 @@ async function loadCalendar() {
   try {
     const response = await fetch(`/data/calendar.json?v=${Date.now()}`, {cache: 'no-store'});
     if (!response.ok) throw new Error('calendar');
-    calendarPayload = await response.json();
+    const payload = await response.json();
+    if (!payload || !['active', 'pending', 'error'].includes(payload.status)) throw new Error('calendar payload');
+    calendarPayload = payload;
   } catch (_) {
     calendarPayload = {status: 'error', busy: [], updated_at: null};
   }
@@ -160,7 +163,11 @@ function renderCalendar() {
   if (!container) return;
   const status = $('#calendar-status');
   const payload = calendarPayload || {status: 'pending', busy: [], updated_at: null};
-  const busy = Array.isArray(payload.busy) ? payload.busy : [];
+  const active = payload.status === 'active' && Array.isArray(payload.busy) &&
+    payload.busy.every(range => range && typeof range.start === 'string' &&
+      typeof range.end === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(range.start) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(range.end) && range.start < range.end);
+  const busy = active ? payload.busy : [];
   const now = new Date();
   now.setHours(0, 0, 0, 0);
   const monthFormatter = new Intl.DateTimeFormat(languageConfig().locale, {month: 'long', year: 'numeric'});
@@ -178,8 +185,8 @@ function renderCalendar() {
       const iso = localISO(date);
       const isPast = date < now;
       const isBusy = !isPast && busy.some(range => iso >= range.start && iso < range.end);
-      const state = isPast ? 'past' : (isBusy ? 'busy' : 'free');
-      const sourceLabel = isPast ? 'Passé' : (isBusy ? 'Occupé' : 'Libre');
+      const state = isPast ? 'past' : !active ? 'unknown' : isBusy ? 'busy' : 'free';
+      const sourceLabel = isPast ? 'Passé' : !active ? 'À confirmer' : isBusy ? 'Occupé' : 'Libre';
       const label = translated(sourceLabel);
       const todayClass = date.getTime() === now.getTime() ? ' today' : '';
       markup += `<div class="day ${state}${todayClass}" aria-label="${day} ${monthFormatter.format(first)}, ${label}"><b>${day}</b><small>${label}</small></div>`;
@@ -190,10 +197,10 @@ function renderCalendar() {
   container.innerHTML = fragments.join('');
 
   if (!status) return;
-  if (payload.status === 'active') {
+  if (active) {
     const updated = formatDateTime(payload.updated_at);
     status.innerHTML = `<b>${translated('Synchronisation Airbnb + Booking active.')}</b>${updated ? ` ${translated('Dernière modification des périodes :')} ${updated}.` : ''}`;
-  } else if (payload.status === 'error') {
+  } else if (payload.status === 'error' || payload.status === 'active') {
     status.innerHTML = `<b>${translated('Calendrier indisponible.')}</b> ${translated('Vérifiez directement les dates sur Airbnb ou Booking.com.')}`;
   } else {
     status.innerHTML = `<b>${translated('Synchronisation en attente d’activation.')}</b> ${translated('Les disponibilités affichées sont indicatives : vérifiez les dates sur Airbnb ou Booking.com.')}`;
