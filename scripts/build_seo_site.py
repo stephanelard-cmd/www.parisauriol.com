@@ -155,13 +155,13 @@ PAGES: dict[str, dict[str, Any]] = {
         "changefreq": "daily",
         "label": {"fr": "Agenda", "en": "Events", "de": "Veranstaltungen", "es": "Agenda"},
         "title": {
-            "fr": "Agenda Paris 13 et Accor Arena | Événements à proximité",
+            "fr": "Événements à venir à Paris 13 et à Bercy | Agenda",
             "en": "Paris 13 and Accor Arena Events | What’s On Nearby",
             "de": "Veranstaltungen Paris 13 und Accor Arena | In der Nähe",
             "es": "Agenda París 13 y Accor Arena | Eventos cercanos",
         },
         "description": {
-            "fr": "Retrouvez les événements, expositions, concerts et activités à venir dans le 13e arrondissement et autour de l’Accor Arena, via l’Open Data de Paris.",
+            "fr": "Que faire dans le 13e arrondissement de Paris ? Retrouvez les prochaines sorties autour d’Austerlitz, de la BnF et de Bercy, d’après les données de la Ville de Paris.",
             "en": "Discover upcoming events, exhibitions, concerts and activities in Paris’s 13th arrondissement and around Accor Arena, from official Paris Open Data.",
             "de": "Kommende Veranstaltungen, Ausstellungen, Konzerte und Aktivitäten im 13. Arrondissement und rund um die Accor Arena aus offiziellen Pariser Open Data.",
             "es": "Descubra próximos eventos, exposiciones, conciertos y actividades en el distrito 13 y alrededor de Accor Arena, con datos oficiales de París.",
