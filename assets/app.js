@@ -65,6 +65,19 @@ function redirectLegacyLanguageQuery() {
   return true;
 }
 
+function addSkipLink() {
+  const main = $('main');
+  if (!main || $('.skip-content')) return;
+  const labels = {fr: 'Aller au contenu', en: 'Skip to content', de: 'Zum Inhalt', es: 'Ir al contenido'};
+  if (!main.id) main.id = 'main-content';
+  if (!main.hasAttribute('tabindex')) main.tabIndex = -1;
+  const link = document.createElement('a');
+  link.href = '#' + main.id;
+  link.className = 'skip-content';
+  link.textContent = labels[currentLanguage] || labels.fr;
+  document.body.prepend(link);
+}
+
 function setupMenu() {
   const toggle = $('.mobile-toggle');
   const menu = $('#main-menu');
@@ -73,6 +86,12 @@ function setupMenu() {
     const open = menu.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', translated(open ? 'Fermer le menu' : 'Ouvrir le menu'));
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !menu.classList.contains('open') || event.defaultPrevented) return;
+    if (event.target.closest('select, dialog, [role="dialog"]')) return;
+    toggle.click();
+    toggle.focus();
   });
   menu.addEventListener('click', event => {
     if (event.target.closest('a')) {
@@ -347,6 +366,7 @@ async function init() {
   document.documentElement.lang = currentLanguage;
   $$('[data-airbnb]').forEach(link => { link.href = AIRBNB; });
   $$('[data-booking]').forEach(link => { link.href = BOOKING; });
+  addSkipLink();
   const needsDynamicTranslations = Boolean($('#calendar') || $('#events') || $('[data-lightbox]'));
   if (needsDynamicTranslations) {
     try {
