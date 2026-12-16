@@ -65,6 +65,19 @@ function redirectLegacyLanguageQuery() {
   return true;
 }
 
+function addSkipLink() {
+  const main = $('main');
+  if (!main || $('.skip-content')) return;
+  const labels = {fr: 'Aller au contenu', en: 'Skip to content', de: 'Zum Inhalt', es: 'Ir al contenido'};
+  if (!main.id) main.id = 'main-content';
+  if (!main.hasAttribute('tabindex')) main.tabIndex = -1;
+  const link = document.createElement('a');
+  link.href = '#' + main.id;
+  link.className = 'skip-content';
+  link.textContent = labels[currentLanguage] || labels.fr;
+  document.body.prepend(link);
+}
+
 function setupMenu() {
   const toggle = $('.mobile-toggle');
   const menu = $('#main-menu');
@@ -73,6 +86,12 @@ function setupMenu() {
     const open = menu.classList.toggle('open');
     toggle.setAttribute('aria-expanded', String(open));
     toggle.setAttribute('aria-label', translated(open ? 'Fermer le menu' : 'Ouvrir le menu'));
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !menu.classList.contains('open') || event.defaultPrevented) return;
+    if (event.target.closest('select, dialog, [role="dialog"]')) return;
+    toggle.click();
+    toggle.focus();
   });
   menu.addEventListener('click', event => {
     if (event.target.closest('a')) {
@@ -158,6 +177,14 @@ async function loadCalendar() {
   renderCalendar();
 }
 
+function parisCalendarDay(instant = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric'
+  }).formatToParts(instant);
+  const fields = Object.fromEntries(parts.map(({type, value}) => [type, Number(value)]));
+  return new Date(fields.year, fields.month - 1, fields.day);
+}
+
 function renderCalendar() {
   const container = $('#calendar');
   if (!container) return;
@@ -168,8 +195,7 @@ function renderCalendar() {
       typeof range.end === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(range.start) &&
       /^\d{4}-\d{2}-\d{2}$/.test(range.end) && range.start < range.end);
   const busy = active ? payload.busy : [];
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
+  const now = parisCalendarDay();
   const monthFormatter = new Intl.DateTimeFormat(languageConfig().locale, {month: 'long', year: 'numeric'});
   const fragments = [];
 
@@ -189,7 +215,7 @@ function renderCalendar() {
       const sourceLabel = isPast ? 'Passé' : !active ? 'À confirmer' : isBusy ? 'Occupé' : 'Libre';
       const label = translated(sourceLabel);
       const todayClass = date.getTime() === now.getTime() ? ' today' : '';
-      markup += `<div class="day ${state}${todayClass}" aria-label="${day} ${monthFormatter.format(first)}, ${label}"><b>${day}</b><small>${label}</small></div>`;
+      markup += `<div role="img" class="day ${state}${todayClass}" aria-label="${day} ${monthFormatter.format(first)}, ${label}"><b>${day}</b><small>${label}</small></div>`;
     }
     markup += '</div></section>';
     fragments.push(markup);
@@ -347,6 +373,7 @@ async function init() {
   document.documentElement.lang = currentLanguage;
   $$('[data-airbnb]').forEach(link => { link.href = AIRBNB; });
   $$('[data-booking]').forEach(link => { link.href = BOOKING; });
+  addSkipLink();
   const needsDynamicTranslations = Boolean($('#calendar') || $('#events') || $('[data-lightbox]'));
   if (needsDynamicTranslations) {
     try {

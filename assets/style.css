@@ -5,3 +5,26 @@
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
 
 .calendar-grid .day.unknown{background:var(--soft);color:var(--ink)}
+
+/* Keep the seven columns legible even with translated status labels. */
+.calendar-grid .day{min-width:0;aspect-ratio:auto;min-height:4rem;padding:4px;align-items:center}
+.calendar-grid .day small{text-align:center;line-height:1.2;overflow-wrap:anywhere}
+.calendar-grid .day.past{color:#515c62}
+.calendar-grid .weekday{min-width:0;padding-inline:0}
+@media(max-width:760px){
+  .menu.open{max-height:calc(100vh - 8rem);max-height:calc(100dvh - 8rem);overflow-y:auto;overscroll-behavior:contain}
+  .mobile-toggle{min-width:44px;min-height:44px}
+}
+@media(max-width:560px){
+  .calendar-shell{padding:10px}
+  .calendar-grid{gap:3px}
+  .calendar-grid .day{padding:3px 1px;min-height:44px;justify-content:center}
+  .calendar-grid .day small{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .calendar-grid .day::after,.legend .dot::after{display:block;font-weight:700;font-size:.8rem;line-height:1;text-align:center}
+  .legend .dot{width:1.2rem;height:1.2rem;padding-top:3px;vertical-align:middle;color:var(--ink)}
+  .day.busy::after,.dot.busy::after{content:"×"}
+  .day.free::after,.dot.free::after{content:"✓"}
+  .day.past::after,.dot.past::after{content:"–"}
+  .day.unknown::after{content:"?"}
+  .legend{gap:8px 14px}
+}

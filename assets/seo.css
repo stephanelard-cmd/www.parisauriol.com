@@ -9,3 +9,6 @@
 /* Final accessibility polish */
 :root{--muted:#5f6d76}
 .brand-footer small{color:#d8a37a}
+
+.skip-content{position:fixed;top:.75rem;left:.75rem;z-index:10000;padding:.85rem 1rem;background:#fff;color:#10273d;border-radius:.4rem;transform:translateY(-200%)}
+.skip-content:focus{transform:none;outline:3px solid #10273d;outline-offset:2px}
