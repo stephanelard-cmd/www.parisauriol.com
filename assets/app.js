@@ -177,6 +177,14 @@ async function loadCalendar() {
   renderCalendar();
 }
 
+function parisCalendarDay(instant = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Paris', year: 'numeric', month: 'numeric', day: 'numeric'
+  }).formatToParts(instant);
+  const fields = Object.fromEntries(parts.map(({type, value}) => [type, Number(value)]));
+  return new Date(fields.year, fields.month - 1, fields.day);
+}
+
 function renderCalendar() {
   const container = $('#calendar');
   if (!container) return;
@@ -187,8 +195,7 @@ function renderCalendar() {
       typeof range.end === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(range.start) &&
       /^\d{4}-\d{2}-\d{2}$/.test(range.end) && range.start < range.end);
   const busy = active ? payload.busy : [];
-  const now = new Date();
-  now.setHours(0, 0, 0, 0);
+  const now = parisCalendarDay();
   const monthFormatter = new Intl.DateTimeFormat(languageConfig().locale, {month: 'long', year: 'numeric'});
   const fragments = [];
 
@@ -208,7 +215,7 @@ function renderCalendar() {
       const sourceLabel = isPast ? 'Passé' : !active ? 'À confirmer' : isBusy ? 'Occupé' : 'Libre';
       const label = translated(sourceLabel);
       const todayClass = date.getTime() === now.getTime() ? ' today' : '';
-      markup += `<div class="day ${state}${todayClass}" aria-label="${day} ${monthFormatter.format(first)}, ${label}"><b>${day}</b><small>${label}</small></div>`;
+      markup += `<div role="img" class="day ${state}${todayClass}" aria-label="${day} ${monthFormatter.format(first)}, ${label}"><b>${day}</b><small>${label}</small></div>`;
     }
     markup += '</div></section>';
     fragments.push(markup);
