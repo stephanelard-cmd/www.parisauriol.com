@@ -34,6 +34,45 @@ GUIDE_STAY = {
     "de": ("Paris Auriol liegt zwischen dem Bahnhof Austerlitz und Bercy, nahe der Metrostation Quai de la Gare.", "Verfügbarkeit prüfen"),
     "es": ("Alójate en Paris Auriol, entre la estación de Austerlitz y Bercy, cerca del metro Quai de la Gare.", "Consultar disponibilidad"),
 }
+# Réponses directes à « que faire autour de la gare d’Austerlitz », première source d’affichages Google.
+GUIDE_IDEAS: dict[str, dict[str, Any]] = {
+    "fr": {
+        "eyebrow": "Selon votre temps",
+        "title": "Que faire près de la gare d’Austerlitz selon le temps dont vous disposez ?",
+        "items": [
+            ("Une heure avant un train", "Traversez la place Valhubert : l’entrée du Jardin des Plantes fait face à la gare. Le jardin se visite librement ; le Muséum, la ménagerie et les Grandes Serres ont leurs propres billets et horaires."),
+            ("Une demi-journée à pied", "Longez la Seine vers la BnF François-Mitterrand, puis franchissez la passerelle Simone-de-Beauvoir pour rejoindre le parc de Bercy. Dans l’autre sens, la Grande Mosquée de Paris et les Arènes de Lutèce se trouvent derrière le Jardin des Plantes."),
+            ("Une soirée", "Concert ou match à l’Accor Arena, cinéma face à la BnF ou terrasse au bord de la Seine. La ligne 6 du métro relie Quai de la Gare à Bercy en une station."),
+        ],
+    },
+    "en": {
+        "eyebrow": "However long you have",
+        "title": "What to do near Gare d’Austerlitz with the time you have",
+        "items": [
+            ("An hour before a train", "Cross Place Valhubert: the entrance to the Jardin des Plantes faces the station. The garden is free to walk through; the Natural History Museum, the zoo and the greenhouses have their own tickets and opening times."),
+            ("Half a day on foot", "Follow the Seine to the BnF François-Mitterrand library, then take the Simone-de-Beauvoir footbridge to the Parc de Bercy. In the other direction, the Great Mosque of Paris and the Arènes de Lutèce lie behind the Jardin des Plantes."),
+            ("An evening", "A concert or a game at Accor Arena, a film opposite the BnF or a terrace by the Seine. Metro line 6 links Quai de la Gare to Bercy in one stop."),
+        ],
+    },
+    "de": {
+        "eyebrow": "Je nach Zeit",
+        "title": "Was tun am Bahnhof Austerlitz? Ideen je nach verfügbarer Zeit",
+        "items": [
+            ("Eine Stunde vor der Abfahrt", "Überqueren Sie die Place Valhubert: Der Eingang zum Jardin des Plantes liegt gegenüber dem Bahnhof. Der Garten ist frei zugänglich; Naturkundemuseum, Zoo und Gewächshäuser haben eigene Tickets und Öffnungszeiten."),
+            ("Ein halber Tag zu Fuß", "Folgen Sie der Seine bis zur BnF François-Mitterrand und gehen Sie über die Fußgängerbrücke Simone-de-Beauvoir zum Parc de Bercy. In der anderen Richtung liegen die Große Moschee von Paris und die Arènes de Lutèce hinter dem Jardin des Plantes."),
+            ("Ein Abend", "Konzert oder Sport in der Accor Arena, Kino gegenüber der BnF oder eine Terrasse an der Seine. Die Metrolinie 6 verbindet Quai de la Gare und Bercy mit einer Station Fahrt."),
+        ],
+    },
+    "es": {
+        "eyebrow": "Según su tiempo",
+        "title": "Qué hacer cerca de la estación de Austerlitz según el tiempo disponible",
+        "items": [
+            ("Una hora antes del tren", "Cruce la place Valhubert: la entrada del Jardin des Plantes está frente a la estación. El jardín es de acceso libre; el Museo de Historia Natural, el zoológico y los invernaderos tienen sus propias entradas y horarios."),
+            ("Medio día a pie", "Siga el Sena hasta la BnF François-Mitterrand y cruce la pasarela Simone-de-Beauvoir hacia el parque de Bercy. En sentido contrario, la Gran Mezquita de París y las Arènes de Lutèce están detrás del Jardin des Plantes."),
+            ("Una noche", "Concierto o partido en el Accor Arena, cine frente a la BnF o una terraza junto al Sena. La línea 6 del metro une Quai de la Gare con Bercy en una sola parada."),
+        ],
+    },
+}
 PAGES: dict[str, dict[str, Any]] = {
     "index.html": {
         "index": True,
@@ -42,7 +81,7 @@ PAGES: dict[str, dict[str, Any]] = {
         "label": {"fr": "Accueil", "en": "Home", "de": "Startseite", "es": "Inicio"},
         "title": {
             "fr": "Location Paris 13 – Accor Arena & Austerlitz | Paris Auriol",
-            "en": "Paris 13 Apartment near Accor Arena & Austerlitz | Paris Auriol",
+            "en": "Paris 13 Apartment: Accor Arena & Austerlitz | Paris Auriol",
             "de": "Wohnung Paris 13 nahe Accor Arena & Austerlitz | Paris Auriol",
             "es": "Apartamento París 13, Accor Arena y Austerlitz | Paris Auriol",
         },
@@ -63,7 +102,7 @@ PAGES: dict[str, dict[str, Any]] = {
             "fr": "Appartement meublé Paris 13 pour 3 personnes | Paris Auriol",
             "en": "Furnished Apartment in Paris 13 for 3 Guests | Paris Auriol",
             "de": "Möblierte Wohnung Paris 13 für 3 Gäste | Paris Auriol",
-            "es": "Apartamento amueblado en París 13 para 3 huéspedes | Paris Auriol",
+            "es": "Apartamento en París 13 para 3 huéspedes | Paris Auriol",
         },
         "description": {
             "fr": "Découvrez cet appartement entier rénové à Paris 13 : 1 chambre, 2 lits, cuisine équipée, Wi-Fi, ascenseur, arrivée autonome et animaux acceptés.",
@@ -381,7 +420,7 @@ def load_photos() -> list[dict[str, Any]]:
 
 
 def clean_soup(soup: BeautifulSoup) -> None:
-    for selector in (".breadcrumbs", "#seo-location", "#related-pages"):
+    for selector in (".breadcrumbs", "#seo-location", "#related-pages", "#idees-austerlitz"):
         for node in soup.select(selector):
             node.decompose()
     for script in soup.find_all("script", attrs={"type": "application/ld+json"}):
@@ -618,6 +657,29 @@ def add_guide_stay(soup: BeautifulSoup, language: str) -> None:
     actions.append(link)
     stay.extend([context, actions])
     hero.append(stay)
+
+
+def add_guide_ideas(soup: BeautifulSoup, language: str) -> None:
+    if old := soup.select_one("#idees-austerlitz"):
+        old.decompose()
+    content = GUIDE_IDEAS[language]
+    facts = "".join(
+        f'<article class="seo-fact"><h3>{html.escape(title)}</h3><p>{html.escape(text)}</p></article>'
+        for title, text in content["items"]
+    )
+    markup = f"""
+    <section id="idees-austerlitz" class="section seo-location">
+      <div class="container seo-summary">
+        <div class="eyebrow">{html.escape(content['eyebrow'])}</div>
+        <h2>{html.escape(content['title'])}</h2>
+        <div class="seo-facts">{facts}</div>
+      </div>
+    </section>
+    """
+    sections = soup.main.find_all("section", recursive=False)
+    if len(sections) < 2:
+        raise RuntimeError("Structure du guide local inattendue")
+    sections[1].insert_after(BeautifulSoup(markup, "html.parser").section)
 
 
 def add_related_links(soup: BeautifulSoup, page: str, language: str) -> None:
@@ -866,6 +928,7 @@ def process_page(
         add_home_seo_section(soup, language)
     if page == "decouvrir.html":
         add_guide_stay(soup, language)
+        add_guide_ideas(soup, language)
     add_breadcrumbs(soup, page, language)
     add_related_links(soup, page, language)
     update_head(soup, page, language, photos)
